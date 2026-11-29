@@ -700,6 +700,39 @@ fn main():
 }
 
 #[test]
+fn builtins_float_intrinsics() {
+    let source = r#"
+fn main():
+    print(sin(0.0))
+    print(" ")
+    print(cos(0.0))
+    print(" ")
+    print(cbrt(8.0))
+    print(" ")
+    print(log2(8.0))
+    print(" ")
+    print(ln(1.0))
+    print(" ")
+    print(exp(0.0))
+    print(" ")
+    print(hypot(3.0, 4.0))
+    print(" ")
+    print(atan2(0.0, 1.0))
+    print(" ")
+    print(tan(0.0))
+"#;
+    let (stdout, _stderr, code) = run_source(source);
+    assert_eq!(code, 0);
+    assert_eq!(stdout, "0 1 2 3 0 1 5 0 0");
+}
+
+#[test]
+fn float_intrinsics_reject_integers() {
+    let result = compile("fn main():\n    print(sin(1))\n");
+    assert!(result.has_errors());
+}
+
+#[test]
 fn builtins_len_and_abs() {
     let source = r#"
 fn main():

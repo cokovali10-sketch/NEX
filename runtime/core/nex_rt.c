@@ -147,7 +147,8 @@ double nex_rt_min_f64(double a, double b) { return a < b ? a : b; }
 double nex_rt_max_f64(double a, double b) { return a > b ? a : b; }
 double nex_rt_sqrt(double value) { return sqrt(value); }
 double nex_rt_pow(double base, double exponent) { return pow(base, exponent); }
-
+double nex_rt_cbrt(double value) { return cbrt(value); }
+double nex_rt_hypot(double a, double b) { return hypot(a, b); }
 
 long long nex_rt_alloc(long long size) {
     if (size <= 0) {

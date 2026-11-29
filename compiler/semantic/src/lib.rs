@@ -2985,6 +2985,74 @@ impl<'a> Checker<'a> {
             return Type::Error;
         }
 
+        if matches!(
+            callee,
+            "sin"
+                | "cos"
+                | "tan"
+                | "asin"
+                | "acos"
+                | "atan"
+                | "exp"
+                | "ln"
+                | "log10"
+                | "log2"
+                | "cbrt"
+        ) {
+            if args.len() != 1 {
+                self.error(
+                    "NXS004",
+                    format!("`{callee}` expects 1 argument, found {}", args.len()),
+                    span,
+                );
+                for arg in args {
+                    self.infer(arg);
+                }
+                return Type::Error;
+            }
+            let arg_ty = self.infer(&args[0]);
+            if arg_ty == Type::F64 {
+                return Type::F64;
+            }
+            if arg_ty != Type::Error {
+                self.error(
+                    "NXS004",
+                    format!("`{callee}` expects `f64`, found `{arg_ty}`"),
+                    args[0].span,
+                );
+            }
+            return Type::Error;
+        }
+
+        if matches!(callee, "atan2" | "hypot") {
+            if args.len() != 2 {
+                self.error(
+                    "NXS004",
+                    format!("`{callee}` expects 2 arguments, found {}", args.len()),
+                    span,
+                );
+                for arg in args {
+                    self.infer(arg);
+                }
+                return Type::Error;
+            }
+            let left_ty = self.infer(&args[0]);
+            let right_ty = self.infer(&args[1]);
+            if left_ty == Type::F64 && right_ty == Type::F64 {
+                return Type::F64;
+            }
+            if left_ty != Type::Error && right_ty != Type::Error {
+                self.error(
+                    "NXS004",
+                    format!(
+                        "`{callee}` expects `f64` arguments, found `{left_ty}` and `{right_ty}`"
+                    ),
+                    span,
+                );
+            }
+            return Type::Error;
+        }
+
         if callee == "sqrt" {
             if args.len() != 1 {
                 self.error(

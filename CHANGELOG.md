@@ -48,6 +48,12 @@
 
 ### Added
 
+- Float math builtins: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`,
+  `exp`, `ln`, `log10`, `log2`, `cbrt` and `hypot`. The trigonometric,
+  exponential and logarithmic functions lower straight to LLVM intrinsics
+  (`llvm.sin.f64`, `llvm.exp.f64`, …) so they inline and vectorize; `cbrt` and
+  `hypot` call libm through `nex_rt_cbrt` / `nex_rt_hypot`. All are documented
+  in LSP hover/completion and covered by integration tests.
 - 21 new standard-library functions across `libs/`: `mathx` (min3, max3,
   is_even, is_odd, sum_range, mean, count_digits, lerp), `strx` (str_pad_left,
   str_pad_right, str_replace, str_count, is_alpha, is_digit, ascii_sum), and the

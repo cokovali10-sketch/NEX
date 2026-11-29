@@ -388,6 +388,67 @@ const BUILTINS: &[(&str, &str, &str)] = &[
     ),
     ("sqrt", "fn sqrt(x: f64) -> f64", "Return the square root."),
     (
+        "sin",
+        "fn sin(x: f64) -> f64",
+        "Return the sine of `x` radians.",
+    ),
+    (
+        "cos",
+        "fn cos(x: f64) -> f64",
+        "Return the cosine of `x` radians.",
+    ),
+    (
+        "tan",
+        "fn tan(x: f64) -> f64",
+        "Return the tangent of `x` radians.",
+    ),
+    (
+        "asin",
+        "fn asin(x: f64) -> f64",
+        "Return the arcsine of `x`.",
+    ),
+    (
+        "acos",
+        "fn acos(x: f64) -> f64",
+        "Return the arccosine of `x`.",
+    ),
+    (
+        "atan",
+        "fn atan(x: f64) -> f64",
+        "Return the arctangent of `x`.",
+    ),
+    (
+        "atan2",
+        "fn atan2(y: f64, x: f64) -> f64",
+        "Return the arctangent of `y / x`, using the signs of both.",
+    ),
+    ("exp", "fn exp(x: f64) -> f64", "Return `e` raised to `x`."),
+    (
+        "ln",
+        "fn ln(x: f64) -> f64",
+        "Return the natural logarithm of `x`.",
+    ),
+    (
+        "log10",
+        "fn log10(x: f64) -> f64",
+        "Return the base-10 logarithm of `x`.",
+    ),
+    (
+        "log2",
+        "fn log2(x: f64) -> f64",
+        "Return the base-2 logarithm of `x`.",
+    ),
+    (
+        "cbrt",
+        "fn cbrt(x: f64) -> f64",
+        "Return the cube root of `x`.",
+    ),
+    (
+        "hypot",
+        "fn hypot(a: f64, b: f64) -> f64",
+        "Return `sqrt(a * a + b * b)` without overflow.",
+    ),
+    (
         "pow",
         "fn pow(x: f64, y: f64) -> f64",
         "Return `x` raised to the power `y`.",

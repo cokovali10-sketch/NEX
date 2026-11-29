@@ -316,6 +316,8 @@ per-function notes lives in `docs/standard-library.md`; the most used are:
 | `exit` | `(i64) -> void` | flush stdout/stderr, terminate with the status code |
 | `log_info` / `log_warn` / `log_error` | `(string) -> void` | one timestamped line per call on stderr |
 | `abs` / `min` / `max` / `sqrt` / `pow` / `floor` / `ceil` / `round` / `trunc` | `(...) -> ...` | math |
+| `sin` / `cos` / `tan` / `asin` / `acos` / `atan` / `atan2` | `(f64) -> f64` | trig, radians |
+| `exp` / `ln` / `log10` / `log2` / `cbrt` / `hypot` | `(f64) -> f64` | exp / logs / roots |
 | `parse_i64` | `(string) -> i64` | `0` on bad input |
 | `assert(condition)` / `panic(message)` | `-> void` | abort paths |
 | `str_split_count` / `str_split_at` | `(string, string) -> i64/string` | compose `split` yourself |

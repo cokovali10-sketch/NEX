@@ -406,6 +406,12 @@ Measured on `examples/bench_strings` (50 000 appends of one byte):
 | `round` | `(value: f64) -> f64` | Round half away from zero. |
 | `trunc` | `(value: f64) -> f64` | Drop the fractional part. |
 | `pow` | `(base: f64, exponent: f64) -> f64` | `libm` |
+| `sin` / `cos` / `tan` | `(radians: f64) -> f64` | LLVM intrinsics (`llvm.sin.f64`, …). |
+| `asin` / `acos` / `atan` | `(value: f64) -> f64` | LLVM intrinsics, result in radians. |
+| `atan2` | `(y: f64, x: f64) -> f64` | `llvm.atan2.f64`, quadrant-correct. |
+| `exp` / `ln` / `log10` / `log2` | `(value: f64) -> f64` | LLVM intrinsics. |
+| `cbrt` | `(value: f64) -> f64` | `libm` via `nex_rt_cbrt`. |
+| `hypot` | `(a: f64, b: f64) -> f64` | `libm` via `nex_rt_hypot`, overflow-safe. |
 
 ### Process, environment and logging
 

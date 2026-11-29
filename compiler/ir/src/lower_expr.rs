@@ -1893,6 +1893,49 @@ fn lower_expr(
                 return Ok(Operand::Value(dst));
             }
 
+            if let Some(intrinsic) = match callee {
+                "sin" => Some("llvm.sin.f64"),
+                "cos" => Some("llvm.cos.f64"),
+                "tan" => Some("llvm.tan.f64"),
+                "asin" => Some("llvm.asin.f64"),
+                "acos" => Some("llvm.acos.f64"),
+                "atan" => Some("llvm.atan.f64"),
+                "exp" => Some("llvm.exp.f64"),
+                "ln" => Some("llvm.log.f64"),
+                "log10" => Some("llvm.log10.f64"),
+                "log2" => Some("llvm.log2.f64"),
+                "cbrt" => Some("nex_rt_cbrt"),
+                _ => None,
+            } {
+                let arg_value =
+                    lower_expr(builder, &args[0], scopes, storage, analysis, Type::Error)?;
+                let dst = builder.new_value();
+                builder.emit(Inst::Call {
+                    dst: Some(dst),
+                    name: intrinsic.to_string(),
+                    args: vec![arg_value],
+                    ret: IrType::F64,
+                });
+                return Ok(Operand::Value(dst));
+            }
+
+            if let Some(intrinsic) = match callee {
+                "atan2" => Some("llvm.atan2.f64"),
+                "hypot" => Some("nex_rt_hypot"),
+                _ => None,
+            } {
+                let left = lower_expr(builder, &args[0], scopes, storage, analysis, Type::Error)?;
+                let right = lower_expr(builder, &args[1], scopes, storage, analysis, Type::Error)?;
+                let dst = builder.new_value();
+                builder.emit(Inst::Call {
+                    dst: Some(dst),
+                    name: intrinsic.to_string(),
+                    args: vec![left, right],
+                    ret: IrType::F64,
+                });
+                return Ok(Operand::Value(dst));
+            }
+
             if callee == "sqrt" {
                 let arg_value =
                     lower_expr(builder, &args[0], scopes, storage, analysis, Type::Error)?;
