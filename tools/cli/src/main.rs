@@ -1037,6 +1037,7 @@ fn parse_build_args(args: &[String], _allow_emit: bool) -> Result<BuildArgs, Str
                     "exe" | "executable" => Emit::Executable,
                     "obj" | "object" => Emit::Object,
                     "llvm-ir" | "ir" => Emit::LlvmIr,
+                    "sharedlib" | "shared" | "dll" | "lib" => Emit::SharedLib,
                     "check" => Emit::Check,
                     _ => return Err(format!("unknown emit target `{value}`")),
                 };

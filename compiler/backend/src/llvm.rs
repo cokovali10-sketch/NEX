@@ -345,6 +345,17 @@ impl<'a> Emitter<'a> {
             body.push_str("  call void @nex.fn.main()\n");
             body.push_str("  ret i32 0\n");
         }
+        body.push_str("}\n\n");
+        // FFI entry point: a stable C ABI symbol for shared-library builds.
+        body.push_str("define i32 @nex_main(i32 %nex.argc, ptr %nex.argv) {\nentry:\n");
+        body.push_str("  call void @nex_rt_init_args(i32 %nex.argc, ptr %nex.argv)\n");
+        if main_ret == IrType::I32 {
+            body.push_str("  %nex.ffi.result = call i32 @nex.fn.main()\n");
+            body.push_str("  ret i32 %nex.ffi.result\n");
+        } else {
+            body.push_str("  call void @nex.fn.main()\n");
+            body.push_str("  ret i32 0\n");
+        }
         body.push_str("}\n");
         Ok(())
     }

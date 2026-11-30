@@ -36,6 +36,7 @@ pub enum Emit {
     LlvmIr,
     Object,
     Executable,
+    SharedLib,
 }
 
 #[derive(Debug, Clone)]
@@ -204,6 +205,16 @@ impl Clang {
                     executable: Some(executable),
                 })
             }
+            Emit::SharedLib => {
+                let library = build_dir.join(shared_lib_name(stem));
+                self.link_shared_lib(&llvm_ir, &library, profile, target, sanitize)?;
+                Ok(BuildArtifacts {
+                    llvm_ir,
+                    object: None,
+                    runtime_object: None,
+                    executable: Some(library),
+                })
+            }
         }
     }
 
@@ -294,6 +305,42 @@ impl Clang {
             args.push("-lws2_32".to_string());
         } else {
             // The runtime uses sqrt/pow from libm; link it explicitly on Unix.
+            args.push("-lm".to_string());
+        }
+        if sanitize {
+            args.push("-fsanitize=address,undefined".to_string());
+        }
+        self.run_with_args(&args)
+    }
+
+    fn link_shared_lib(
+        &self,
+        llvm_ir: &Path,
+        output: &Path,
+        profile: Profile,
+        target: Option<&str>,
+        sanitize: bool,
+    ) -> Result<(), ToolchainError> {
+        let runtime_path =
+            build_dir_runtime_source(output.parent().unwrap_or_else(|| Path::new(".")), RUNTIME_C)?;
+        let mut args = vec![
+            profile.clang_optimization().to_string(),
+            "-shared".to_string(),
+            llvm_ir.to_string_lossy().to_string(),
+            runtime_path.to_string_lossy().to_string(),
+            "-o".to_string(),
+            output.to_string_lossy().to_string(),
+        ];
+        if let Some(target) = target {
+            args.push("-target".to_string());
+            args.push(target.to_string());
+        }
+        if profile == Profile::Debug {
+            args.push("-g".to_string());
+        }
+        if cfg!(windows) {
+            args.push("-lws2_32".to_string());
+        } else {
             args.push("-lm".to_string());
         }
         if sanitize {
@@ -396,6 +443,16 @@ fn executable_name(stem: &str) -> String {
         format!("{stem}.exe")
     } else {
         stem.to_string()
+    }
+}
+
+fn shared_lib_name(stem: &str) -> String {
+    if cfg!(windows) {
+        format!("{stem}.dll")
+    } else if cfg!(target_os = "macos") {
+        format!("lib{stem}.dylib")
+    } else {
+        format!("lib{stem}.so")
     }
 }
 
