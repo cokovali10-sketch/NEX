@@ -77,7 +77,7 @@ runtime (`runtime/core/nex_rt.c`) — not a hidden language runtime.
 - Memory safety (new): stage-1 move checker for growable arrays and strings;
   automatic RAII for `[T]` locals and struct fields (deep-cloned on copy, freed
   at scope exit, including on early return); `drop(x)`; verified crash-free and
-  ASAN-clean across 181 end-to-end tests.
+  ASAN-clean across 183 end-to-end tests.
 - Platform support: Windows x86-64 is the primary tested host. CI also builds
   and tests on Ubuntu. `--target <triple>` selects a Clang target, but only the
   host platform is validated end to end by the test suite.
