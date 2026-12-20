@@ -77,7 +77,7 @@ runtime (`runtime/core/nex_rt.c`) — not a hidden language runtime.
 - Memory safety (new): stage-1 move checker for growable arrays and strings;
   automatic RAII for `[T]` locals and struct fields (deep-cloned on copy, freed
   at scope exit, including on early return); `drop(x)`; verified crash-free and
-  ASAN-clean across 181 end-to-end tests.
+  ASAN-clean across 183 integration tests (plus crate unit tests).
 - Platform support: Windows x86-64 is the primary tested host. CI also builds
   and tests on Ubuntu. `--target <triple>` selects a Clang target, but only the
   host platform is validated end to end by the test suite.
@@ -120,8 +120,10 @@ cargo run -p nex-driver --bin nexc -- examples/hello/src/main.nex --emit exe -o 
 Run tests:
 
 ```powershell
-cargo test --workspace
+cargo test
 ```
+
+(Or `cargo test --workspace` to run all workspace unit and integration tests.)
 
 Check the toolchain:
 
@@ -184,6 +186,7 @@ ship NEX programs without guessing:
 ## Documentation
 
 - [Architecture](ARCHITECTURE.md)
+- [Compiler & Toolchain Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
