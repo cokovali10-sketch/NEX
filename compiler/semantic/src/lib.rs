@@ -6157,3 +6157,110 @@ fn llvm_type_name(ty: Type) -> String {
         _ => "void".to_string(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn analyze_source(source: &str) -> Analysis {
+        let lexed = nex_lexer::Lexer::new(source).lex();
+        assert!(
+            lexed.diagnostics.is_empty(),
+            "unexpected lex diagnostics: {:?}",
+            lexed.diagnostics
+        );
+        let parsed = nex_parser::parse(&lexed.tokens);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "unexpected parse diagnostics: {:?}",
+            parsed.diagnostics
+        );
+        analyze(&parsed.program)
+    }
+
+    #[test]
+    fn valid_function_and_arithmetic_typecheck() {
+        let analysis = analyze_source(
+            "fn add(a: i64, b: i64) -> i64:\n    let sum: i64 = a + b\n    return sum\n\nfn main():\n    let r: i64 = add(1, 2)\n",
+        );
+        assert!(
+            analysis.diagnostics.is_empty(),
+            "expected no diagnostics, got: {:?}",
+            analysis.diagnostics
+        );
+        assert!(analysis.functions.contains_key("add"));
+    }
+
+    #[test]
+    fn valid_struct_construction_and_field_access() {
+        let analysis = analyze_source(
+            "struct Point:\n    x: i64\n    y: i64\n\nfn main() -> i32:\n    let p = Point(10, 20)\n    let x: i64 = p.x\n    return 0\n",
+        );
+        assert!(
+            analysis.diagnostics.is_empty(),
+            "expected no diagnostics, got: {:?}",
+            analysis.diagnostics
+        );
+        assert!(analysis.structs.contains_key("Point"));
+    }
+
+    #[test]
+    fn type_mismatch_in_let_binding_produces_diagnostic() {
+        let analysis = analyze_source(
+            "fn bad() -> i64:\n    let x: i64 = \"not an int\"\n    return x\n",
+        );
+        assert!(
+            !analysis.diagnostics.is_empty(),
+            "expected type mismatch diagnostic"
+        );
+    }
+
+    #[test]
+    fn type_mismatch_in_return_produces_diagnostic() {
+        let analysis = analyze_source(
+            "fn bad_ret() -> i64:\n    return true\n",
+        );
+        assert!(
+            !analysis.diagnostics.is_empty(),
+            "expected return type mismatch diagnostic"
+        );
+    }
+
+    #[test]
+    fn unknown_identifier_produces_diagnostic() {
+        let analysis = analyze_source(
+            "fn missing() -> i64:\n    return does_not_exist\n",
+        );
+        assert!(
+            !analysis.diagnostics.is_empty(),
+            "expected unknown identifier diagnostic"
+        );
+    }
+
+    #[test]
+    fn use_after_move_reports_nxs050() {
+        let analysis = analyze_source(
+            "fn main():\n    let a = \"hello\"\n    let b = a\n    let c = a\n",
+        );
+        assert!(
+            analysis
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "NXS050"),
+            "expected NXS050 use-after-move diagnostic, got: {:?}",
+            analysis.diagnostics
+        );
+    }
+
+    #[test]
+    fn copy_types_can_be_reused_without_move_error() {
+        let analysis = analyze_source(
+            "fn id(x: i64) -> i64:\n    return x\n\nfn main():\n    let a: i64 = 42\n    let x = id(a)\n    let y = id(a)\n",
+        );
+        assert!(
+            analysis.diagnostics.is_empty(),
+            "expected no diagnostics for Copy type reuse, got: {:?}",
+            analysis.diagnostics
+        );
+    }
+}
