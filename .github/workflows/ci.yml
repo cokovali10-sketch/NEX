@@ -29,7 +29,9 @@ jobs:
           clang --version
       - name: Format
         run: cargo fmt --check
+      # nex-studio-native is a Win32-only binary (links user32/gdi32/dwmapi),
+      # so it is built on Windows only. The compiler itself is cross-platform.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets ${{ runner.os == 'Linux' && '--exclude nex-studio-native' || '' }} -- -D warnings
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace ${{ runner.os == 'Linux' && '--exclude nex-studio-native' || '' }}
